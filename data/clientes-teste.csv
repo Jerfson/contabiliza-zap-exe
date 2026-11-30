@@ -1,0 +1,9 @@
+nome,empresa,whatsapp,email,tags
+João Silva,Mercado Central,(11) 99999-1001,joao@mercadocentral.com.br,"maquininha,simples"
+Maria Oliveira,Padaria Pão Quente,11999991002,maria@padariapaoquente.com.br,"maquininha,imposto"
+Carlos Souza,Auto Peças Souza,+55 21 98888-1003,carlos@autopecassouza.com.br,"simples,imposto"
+Ana Costa,Boutique Flor,31977771004,ana@boutiqueflor.com.br,maquininha
+Pedro Lima,Clínica Bem Estar,(41) 96666-1005,pedro@clinicabemestar.com.br,"lucro-presumido,imposto"
+João Repetido,Mercado Central 2,11999991001,duplicado@teste.com,maquininha
+,Empresa Sem Nome,11955551006,semnome@teste.com,simples
+Roberto Inválido,Bar do Roberto,12345,roberto@teste.com,imposto
