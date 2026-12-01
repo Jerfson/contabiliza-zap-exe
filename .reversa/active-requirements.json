@@ -1,9 +1,9 @@
 {
   "schema-version": 1,
-  "feature-dir": "_reversa_forward/015-delay-lote-evolution-api",
-  "feature-id": "015",
-  "short-name": "delay-lote-evolution-api",
-  "started-at": "2026-11-27T18:33:40-03:00",
+  "feature-dir": "_reversa_forward/016-distribuicao-local-segura",
+  "feature-id": "016",
+  "short-name": "distribuicao-local-segura",
+  "started-at": "2026-11-30T15:48:00-03:00",
   "current-stage": "requirements",
   "stages-completed": [],
   "paused-features": []

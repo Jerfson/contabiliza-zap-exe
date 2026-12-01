@@ -116,3 +116,27 @@ def test_certificate_auto_alerts_idempotency():
     res2 = asyncio.run(process_certificate_alerts(db, reference_date=ref))
     assert res2["sent"] == 0
     assert res2["skipped"] == 2
+
+
+def test_scheduler_loop_calls_certificate_alerts_without_type_error(monkeypatch):
+    from app import main as app_main
+
+    db = open_database(":memory:")
+    sleep_calls = 0
+    logged_errors: list[str] = []
+
+    async def fake_sleep(_seconds: float) -> None:
+        nonlocal sleep_calls
+        sleep_calls += 1
+        if sleep_calls > 1:
+            raise asyncio.CancelledError
+
+    monkeypatch.setattr(app_main.asyncio, "sleep", fake_sleep)
+    monkeypatch.setattr(app_main.logger, "exception", lambda msg, *a, **kw: logged_errors.append(msg))
+
+    try:
+        asyncio.run(app_main._scheduler_loop(db))
+    except asyncio.CancelledError:
+        pass
+
+    assert logged_errors == []

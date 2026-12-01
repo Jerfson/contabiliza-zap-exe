@@ -9,6 +9,7 @@ from fastapi import Depends, Request
 
 from app.core.errors import AppError
 from app.services.auth import SESSION_COOKIE_NAME, get_session
+from app.services.licensing import get_license_status, is_license_enforced
 from app.services.provider import resolve_active_provider
 from app.services.smtp import resolve_active_email_provider
 
@@ -50,9 +51,14 @@ def get_optional_session(
 
 
 def require_session(
+    request: Request,
     session: dict[str, Any] | None = Depends(get_optional_session),
 ) -> dict[str, Any]:
-    """Enforce authenticated session on protected /api/* endpoints."""
+    """Enforce active license (when enabled) and authenticated session on protected /api/* endpoints."""
+    if is_license_enforced():
+        status = get_license_status(request.app.state.db)
+        if not status["active"]:
+            raise AppError("Licença ausente, expirada ou inválida para este computador.", 403)
     if not session:
         raise AppError("Sessão expirada ou não autenticada.", 401)
     return session

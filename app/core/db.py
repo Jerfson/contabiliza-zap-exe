@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -12,10 +13,23 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+def resolve_data_dir() -> Path:
+    """Resolve writable data directory for desktop/frozen or local dev mode."""
+    env_dir = os.environ.get("CONTABILIZAZAP_DATA_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir).expanduser().resolve()
+
+    if getattr(sys, "frozen", False) or os.environ.get("CONTABILIZAZAP_DESKTOP_MODE") == "1":
+        local_app_data = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+        return Path(local_app_data) / "ContabilizaZap" / "data"
+
+    return Path.cwd() / "data"
+
+
 def open_database(db_path: str | Path | None = None) -> sqlite3.Connection:
     """Open SQLite connection, ensure tables exist, and seed default templates."""
     if db_path is None:
-        db_path = Path.cwd() / "data" / "balcao.sqlite"
+        db_path = resolve_data_dir() / "balcao.sqlite"
 
     db_str = str(db_path)
     if db_str != ":memory:":

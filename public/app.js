@@ -565,7 +565,7 @@ document.getElementById('btn-evo-connect').addEventListener('click', async () =>
       })
     });
     out.textContent = res.message;
-    document.getElementById('btn-evo-logout').classList.toggle('hidden', res.state !== 'open');
+    document.getElementById('btn-evo-logout').classList.toggle('hidden', res.state !== 'open' && res.state !== 'connecting');
     if (res.qrcode_base64) {
       qrImg.src = res.qrcode_base64.startsWith('data:') ? res.qrcode_base64 : `data:image/png;base64,${res.qrcode_base64}`;
       qrMsg.textContent = res.message || 'Escaneie o QR Code no WhatsApp:';
@@ -1210,5 +1210,57 @@ document.getElementById('btn-run-cert-alerts').addEventListener('click', async (
   }
 });
 
+function showLicenseScreen(status) {
+  document.getElementById('auth-view').classList.add('hidden');
+  document.getElementById('app-layout').classList.add('hidden');
+  document.getElementById('license-view').classList.remove('hidden');
+  document.getElementById('license-hwid').value = status.hwid || '';
+  document.getElementById('license-reason').textContent =
+    status.reason || 'Informe a chave de licença gerada para o código desta máquina.';
+  document.getElementById('license-error').textContent = '';
+}
+
+document.getElementById('btn-copy-hwid')?.addEventListener('click', async () => {
+  const hwid = document.getElementById('license-hwid').value;
+  if (!hwid) return;
+  try {
+    await navigator.clipboard.writeText(hwid);
+    showToast('HWID copiado!');
+  } catch {
+    document.getElementById('license-hwid').select();
+  }
+});
+
+document.getElementById('license-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('license-error');
+  errorEl.textContent = '';
+  const licenseKey = document.getElementById('license-key-input').value.trim();
+  try {
+    await api('/api/license/activate', {
+      method: 'POST',
+      body: JSON.stringify({ license_key: licenseKey })
+    });
+    document.getElementById('license-view').classList.add('hidden');
+    showToast('Licença ativada com sucesso!');
+    await initAuth();
+  } catch (err) {
+    errorEl.textContent = err.message;
+  }
+});
+
+async function bootstrapApp() {
+  try {
+    const lic = await api('/api/license/status');
+    if (lic.enforced && !lic.active) {
+      showLicenseScreen(lic);
+      return;
+    }
+  } catch {
+    // Segue para autenticação caso endpoint de licença não esteja restrito
+  }
+  await initAuth();
+}
+
 // Inicialização
-initAuth();
+bootstrapApp();

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import re
 import sqlite3
 from typing import Any, Callable
@@ -172,6 +173,45 @@ class EvolutionWhatsappProvider:
                     }
                 qr_b64 = conn_data.get("base64") or (conn_data.get("qrcode") or {}).get("base64") or ""
                 qr_code = conn_data.get("code") or (conn_data.get("qrcode") or {}).get("code") or ""
+
+                # Evolution API v2 may return {"count": 0} while Baileys is still booting or reconnecting
+                for _ in range(3):
+                    if qr_b64 or qr_code:
+                        break
+                    await asyncio.sleep(1.5)
+                    st_res = await http_client.get(
+                        f"{self.base_url}/instance/connectionState/{inst}",
+                        headers={"apikey": self.api_key},
+                    )
+                    if st_res.status_code < 400 and st_res.content:
+                        st_data = st_res.json()
+                        cur_state = (st_data.get("instance") or {}).get("state") or st_data.get("state") or ""
+                        if cur_state == "open":
+                            return {
+                                "ok": True,
+                                "state": "open",
+                                "qrcode_base64": "",
+                                "qrcode_code": "",
+                                "message": "Instância já está conectada (open).",
+                            }
+                    retry_res = await http_client.get(
+                        f"{self.base_url}/instance/connect/{inst}",
+                        headers={"apikey": self.api_key},
+                    )
+                    if retry_res.status_code < 400 and retry_res.content:
+                        retry_data = retry_res.json()
+                        qr_b64 = retry_data.get("base64") or (retry_data.get("qrcode") or {}).get("base64") or ""
+                        qr_code = retry_data.get("code") or (retry_data.get("qrcode") or {}).get("code") or ""
+
+                if not qr_b64 and not qr_code:
+                    return {
+                        "ok": False,
+                        "state": "connecting",
+                        "qrcode_base64": "",
+                        "qrcode_code": "",
+                        "message": "A instância está em reconexão sem QR Code disponível. Clique em 'Testar Conexão' ou em 'Desconectar' para gerar um novo QR Code.",
+                    }
+
                 return {
                     "ok": True,
                     "state": "connecting",

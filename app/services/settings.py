@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from app.core.errors import AppError
+from app.services.crypto import decrypt_secret, encrypt_secret, is_encrypted
 
 ALLOWED_MODES = ("local", "evolution")
 ALLOWED_SMTP_SECURE = ("starttls", "tls", "none")
@@ -68,14 +69,14 @@ def get_raw_settings(db: sqlite3.Connection) -> dict[str, Any]:
         "provider_mode": mode if mode in ALLOWED_MODES else "local",
         "evolution_url": str(settings_map.get("evolution_url") or "").strip().rstrip("/"),
         "evolution_instance": str(settings_map.get("evolution_instance") or "").strip(),
-        "evolution_api_key": str(settings_map.get("evolution_api_key") or "").strip(),
-        "evolution_webhook_secret": str(settings_map.get("evolution_webhook_secret") or "").strip(),
+        "evolution_api_key": decrypt_secret(str(settings_map.get("evolution_api_key") or "").strip()),
+        "evolution_webhook_secret": decrypt_secret(str(settings_map.get("evolution_webhook_secret") or "").strip()),
         "smtp_enabled": settings_map.get("smtp_enabled") == "true",
         "smtp_host": str(settings_map.get("smtp_host") or "").strip(),
         "smtp_port": smtp_port,
         "smtp_secure": smtp_secure if smtp_secure in ALLOWED_SMTP_SECURE else "starttls",
         "smtp_user": str(settings_map.get("smtp_user") or "").strip(),
-        "smtp_password": str(settings_map.get("smtp_password") or ""),
+        "smtp_password": decrypt_secret(str(settings_map.get("smtp_password") or "")),
         "smtp_from": str(settings_map.get("smtp_from") or "").strip(),
         "cert_auto_enabled": settings_map.get("cert_auto_enabled") == "true",
         "cert_auto_milestones": (
@@ -177,14 +178,14 @@ def update_settings(db: sqlite3.Connection, payload: dict[str, Any] | None = Non
         ("provider_mode", mode, now),
         ("evolution_url", evolution_url, now),
         ("evolution_instance", evolution_instance, now),
-        ("evolution_api_key", evolution_api_key, now),
-        ("evolution_webhook_secret", evolution_webhook_secret, now),
+        ("evolution_api_key", encrypt_secret(evolution_api_key), now),
+        ("evolution_webhook_secret", encrypt_secret(evolution_webhook_secret), now),
         ("smtp_enabled", "true" if smtp_enabled else "false", now),
         ("smtp_host", smtp_host, now),
         ("smtp_port", str(smtp_port), now),
         ("smtp_secure", smtp_secure, now),
         ("smtp_user", smtp_user, now),
-        ("smtp_password", smtp_password, now),
+        ("smtp_password", encrypt_secret(smtp_password), now),
         ("smtp_from", smtp_from, now),
         ("cert_auto_enabled", "true" if cert_auto_enabled else "false", now),
         ("cert_auto_milestones", ",".join(str(m) for m in cert_auto_milestones), now),

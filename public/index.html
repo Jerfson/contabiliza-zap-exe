@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ContabilizaZap — Lembretes Contábeis</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -547,6 +548,36 @@
           <button type="button" id="btn-csv-commit" class="btn btn-primary hidden">Confirmar Importação</button>
           <button type="button" id="btn-close-csv-modal" class="btn btn-ghost">Fechar</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ATIVAÇÃO DE LICENÇA -->
+  <div id="license-view" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="brand" style="color:var(--text); margin-bottom:1.25rem;">
+        <span class="brand-mark">C</span>
+        <div>
+          <strong>ContabilizaZap</strong>
+          <small style="color:var(--muted);">Ativação de Licença</small>
+        </div>
+      </div>
+      <h2>Ativar Computador</h2>
+      <p id="license-reason" class="subtitle">Informe a chave de licença gerada para o código desta máquina.</p>
+      <div class="form-stack mt-1">
+        <label>Código da Máquina (HWID)
+          <div class="inline-actions">
+            <input type="text" id="license-hwid" readonly style="font-family:monospace; font-weight:600;" />
+            <button type="button" id="btn-copy-hwid" class="btn btn-ghost btn-sm">Copiar</button>
+          </div>
+        </label>
+        <form id="license-form" class="form-stack">
+          <label>Chave de Licença *
+            <textarea id="license-key-input" rows="3" required placeholder="Cole aqui sua chave CZ1..."></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Ativar Licença</button>
+          <div id="license-error" class="subtitle" style="color:var(--danger);"></div>
+        </form>
       </div>
     </div>
   </div>
